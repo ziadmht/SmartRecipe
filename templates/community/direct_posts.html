@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Posts directs de {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h3 class="fw-bold mb-4">📬 Posts directs avec <span class="text-success">{{ other_user.username }}</span></h3>
+            
+            {% if posts %}
+                <div class="row gap-3">
+                    {% for post in posts %}
+                    <div class="col-12 mb-4">
+                        <div class="card {% if post.expediteur == user %}border-success{% else %}border-info{% endif %} shadow-sm">
+                            <div class="card-header {% if post.expediteur == user %}bg-success bg-opacity-10{% else %}bg-info bg-opacity-10{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>{{ post.expediteur.username }}</strong>
+                                    <small class="text-muted">{{ post.date_envoi|date:"d M H:i" }}</small>
+                                </div>
+                            </div>
+                            
+                            {% if post.image %}
+                            <img src="{{ post.image.url }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                {% if post.legende %}
+                                    <p class="card-text">{{ post.legende }}</p>
+                                {% endif %}
+                                
+                                {% if post.recette_liee %}
+                                    <div class="alert alert-light border-start border-5 border-success">
+                                        <small class="text-muted">📖 Recette liée:</small><br>
+                                        <strong><a href="{% url 'recipes:detail' post.recette_liee.id %}">{{ post.recette_liee.titre }}</a></strong>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center py-5">
+                    <i class="fas fa-inbox fa-3x mb-3 d-block text-muted"></i>
+                    Aucun post direct pour le moment.
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body text-center">
+                    {% if other_user.avatar %}
+                        <img src="{{ other_user.avatar.url }}" class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">👤</div>
+                    {% endif %}
+                    <h5 class="fw-bold">{{ other_user.username }}</h5>
+                    <p class="text-muted small">{{ other_user.titre_professionnel|default:"Utilisateur" }}</p>
+                    
+                    <a href="{% url 'community:direct_post_create' other_user.id %}" class="btn btn-success btn-sm w-100 rounded-pill mb-2">
+                        ✉️ Envoyer un post
+                    </a>
+                    <a href="{% url 'accounts:messages' %}" class="btn btn-outline-secondary btn-sm w-100 rounded-pill">
+                        💬 Retour aux messages
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

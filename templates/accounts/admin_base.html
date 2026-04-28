@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SmartRice Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --sidebar-width: 260px;
+        --admin-bg: #f4f7f6;
+        --sidebar-bg: #1e293b;
+    }
+    
+    body { background-color: var(--admin-bg); }
+    .navbar { display: none !important; }
+
+    .admin-container { display: flex; min-height: 100vh; }
+    
+    .admin-sidebar {
+        width: var(--sidebar-width);
+        background: var(--sidebar-bg);
+        color: white;
+        padding: 1.5rem;
+        position: fixed;
+        height: 100vh;
+        z-index: 1000;
+    }
+    
+    .sidebar-brand { font-size: 1.5rem; font-weight: 800; color: white; text-decoration: none; margin-bottom: 2rem; display: block; }
+    .sidebar-nav { list-style: none; padding: 0; margin: 0; }
+    .sidebar-item { margin-bottom: 0.5rem; }
+    .sidebar-link {
+        color: #94a3b8;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        transition: 0.2s;
+    }
+    .sidebar-link:hover, .sidebar-link.active { background: rgba(255,255,255,0.05); color: white; }
+    .sidebar-link i { width: 24px; margin-right: 12px; font-size: 1.1rem; }
+    
+    .admin-main {
+        margin-left: var(--sidebar-width);
+        flex-grow: 1;
+        padding: 2.5rem 3rem;
+        width: calc(100% - var(--sidebar-width));
+        max-width: 100%;
+    }
+
+    .admin-card {
+        background: white;
+        border-radius: 1.25rem;
+        border: none;
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+</style>
+{% block admin_extra_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <a href="{% url 'accounts:admin_dashboard' %}" class="sidebar-brand">
+            <i class="fas fa-leaf me-2"></i> SmartRice <span class="text-primary">PRO</span>
+        </a>
+        <nav>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item"><a href="{% url 'accounts:admin_dashboard' %}" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                <li class="sidebar-item"><a href="{% url 'accounts:admin_users' %}" class="sidebar-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+                <li class="sidebar-item"><a href="{% url 'accounts:admin_recipes' %}" class="sidebar-link"><i class="fas fa-utensils"></i> Recettes</a></li>
+                <li class="sidebar-item"><a href="{% url 'community:admin_news_list' %}" class="sidebar-link"><i class="fas fa-newspaper"></i> Audit Actualités</a></li>
+                <li class="sidebar-item mt-4"><div class="text-muted small fw-bold px-3 mb-2">MAINTENANCE</div></li>
+                <li class="sidebar-item"><a href="/admin/" target="_blank" class="sidebar-link"><i class="fas fa-cogs"></i> Django Engine</a></li>
+                <li class="sidebar-item"><a href="{% url 'home' %}" class="sidebar-link"><i class="fas fa-external-link-alt"></i> Site Public</a></li>
+            </ul>
+        </nav>
+        <div class="position-absolute bottom-0 start-0 w-100 p-4">
+            <form action="{% url 'accounts:logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100 rounded-pill btn-sm"><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</button>
+            </form>
+        </div>
+    </aside>
+    <main class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Connexion - SmartRice{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-page {
+        min-height: calc(100vh - 120px);
+        display: flex; align-items: center; justify-content: center;
+        background: #f1f5f9; margin-top: -3rem;
+    }
+    .auth-container {
+        display: flex; width: 1000px; max-width: 95%; background: white;
+        border-radius: 30px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+    }
+    .auth-side-image {
+        flex: 1; 
+        background: url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1000') center/cover no-repeat;
+        display: none; position: relative;
+    }
+    @media (min-width: 992px) { .auth-side-image { display: block; } }
+    .auth-side-image::after {
+        content: ''; position: absolute; inset: 0; 
+        background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+    }
+    .auth-form-side { flex: 1; padding: 60px; }
+    .btn-login { background: var(--primary); color: white; border-radius: 12px; padding: 14px; font-weight: 700; width: 100%; transition: 0.3s; border: none; }
+    .btn-login:hover { background: var(--secondary); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(46, 125, 50, 0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container animate-fade-in">
+        <div class="auth-side-image">
+            <div class="position-absolute bottom-0 p-5 text-white z-index-1">
+                <h2 class="fw-bold display-6">Bon retour !</h2>
+                <p class="opacity-75">Vos fourneaux n'attendent que vous.</p>
+            </div>
+        </div>
+        <div class="auth-form-side">
+            <div class="mb-5">
+                <h2 class="fw-bold text-dark">Connexion</h2>
+                <p class="text-muted small">Accédez à votre univers SmartRice</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn-login mt-4 shadow-sm">Se connecter au Studio</button>
+            </form>
+            <div class="mt-5 text-center small">
+                <span class="text-muted">Nouveau ici ?</span>
+                <a href="{% url 'accounts:register' %}" class="text-primary fw-bold text-decoration-none">Créer un compte gratuit</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

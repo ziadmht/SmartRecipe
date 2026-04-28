@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ recette.titre }} - SmartRecipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recipe-header { border-radius: 30px; overflow: hidden; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    .recipe-img { width: 100%; height: 450px; object-fit: cover; }
+    .ingredient-card { background: #f8f9fa; border-radius: 20px; padding: 25px; border: none; }
+    .step-box { border-left: 3px solid #2e7d32; padding-left: 20px; margin-bottom: 25px; position: relative; }
+    .video-container { 
+        position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; 
+        border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-top: 30px;
+    }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    
+    /* Social Section */
+    .comment-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .comment-box { background: white; border-radius: 15px; padding: 15px; border: 1px solid #eee; margin-bottom: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recipe-header mb-5">
+    <div class="row g-0">
+        <div class="col-lg-6">
+            {% if recette.image %}
+                <img src="{{ recette.image.url }}" class="recipe-img" alt="{{ recette.titre }}">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center h-100" style="min-height: 450px;">
+                    <i class="fas fa-utensils fa-5x text-muted opacity-25"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-6 p-5 d-flex flex-column justify-content-center">
+            <div class="mb-3">
+                {% for cat in recette.categories.all %}
+                    <span class="badge rounded-pill px-3 py-2 me-1" style="background-color: {{ cat.couleur }};">{{ cat.nom }}</span>
+                {% endfor %}
+            </div>
+            <h1 class="display-5 fw-bold mb-3">{{ recette.titre }}</h1>
+            <p class="text-muted lead mb-4">{{ recette.description_courte }}</p>
+            
+            <div class="d-flex gap-4 mb-4">
+                <div class="text-center">
+                    <h5 class="fw-bold mb-0 text-success"><i class="far fa-clock"></i></h5>
+                    <small class="text-muted">{{ recette.temps_total }} min</small>
+                </div>
+                <div class="text-center border-start ps-4">
+                    <h5 class="fw-bold mb-0 text-success"><i class="fas fa-signal"></i></h5>
+                    <small class="text-muted">{{ recette.get_difficulte_display }}</small>
+                </div>
+                <div class="text-center border-start ps-4">
+                    <h5 class="fw-bold mb-0 text-success"><i class="fas fa-user-friends"></i></h5>
+                    <small class="text-muted">{{ recette.nb_personnes }} pers.</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <a href="{% url 'accounts:public_profile' recette.auteur.username %}" class="d-flex align-items-center text-decoration-none">
+                    {% if recette.auteur.avatar %}
+                        <img src="{{ recette.auteur.avatar.url }}" class="rounded-circle me-2" style="width: 45px; height: 45px; object-fit: cover;">
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">{{ recette.auteur.username }}</h6>
+                        <small class="text-muted">{{ recette.auteur.titre_professionnel }}</small>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2 flex-wrap">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'recipes:republish' recette.id %}" class="btn btn-outline-success rounded-pill px-4 fw-bold">
+                        <i class="fas fa-share-alt me-2"></i> 📢 Republier
+                    </a>
+                    
+                    {% if user == recette.auteur %}
+                    <a href="{% url 'recipes:update' recette.id %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold">
+                        <i class="fas fa-edit me-2"></i> Modifier
+                    </a>
+                    <a href="{% url 'recipes:delete' recette.id %}" class="btn btn-outline-danger rounded-pill px-4 fw-bold">
+                        <i class="fas fa-trash me-2"></i> Supprimer
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted small"><a href="{% url 'accounts:login' %}">Connectez-vous</a> pour republier cette recette</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu Recette -->
+<div class="row g-5">
+    <div class="col-lg-4">
+        <div class="ingredient-card shadow-sm sticky-top" style="top: 100px;">
+            <h4 class="fw-bold mb-4"><i class="fas fa-shopping-basket me-2 text-success"></i> Ingrédients</h4>
+            <ul class="list-unstyled">
+                {% for ing in ingredients_list %}
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="far fa-check-circle text-success me-2"></i> {{ ing }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <h4 class="fw-bold mb-4"><i class="fas fa-utensils me-2 text-success"></i> Préparation</h4>
+        {% for etape in etapes_list %}
+            <div class="step-box">
+                <h6 class="fw-bold text-success mb-2">Étape {{ forloop.counter }}</h6>
+                <p class="text-muted">{{ etape }}</p>
+            </div>
+        {% endfor %}
+
+        <!-- Vidéo Player -->
+        {% if video_embed_url %}
+            <div class="mt-5">
+                <h4 class="fw-bold mb-4"><i class="fas fa-play-circle me-2 text-danger"></i> Démonstration Vidéo</h4>
+                <div class="video-container">
+                    <iframe src="{{ video_embed_url }}" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Commentaires & Social -->
+        <div class="mt-5 pt-5 border-top">
+            <h4 class="fw-bold mb-4"><i class="far fa-comment-alt me-2 text-success"></i> Avis de la Communauté ({{ recette.commentaires.count }})</h4>
+            
+            <!-- Formulaire Commentaire -->
+            <form action="{% url 'community:add_comment' recette.id %}" method="post" class="mb-5">
+                {% csrf_token %}
+                <div class="d-flex gap-3">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" class="comment-avatar">
+                    {% endif %}
+                    <div class="flex-grow-1">
+                        <textarea name="contenu" class="form-control rounded-4 border-0 bg-light p-3" rows="2" placeholder="Partagez votre avis sur cette recette..." required></textarea>
+                        <button type="submit" class="btn btn-success rounded-pill px-4 mt-2 fw-bold">Publier</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Liste Commentaires -->
+            <div class="comments-list">
+                {% for comm in recette.commentaires.all %}
+                <div class="comment-box shadow-sm">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="d-flex align-items-center">
+                            {% if comm.utilisateur.avatar %}
+                                <img src="{{ comm.utilisateur.avatar.url }}" class="comment-avatar me-2" style="width: 30px; height: 30px;">
+                            {% endif %}
+                            <strong class="small">{{ comm.utilisateur.username }}</strong>
+                        </div>
+                        <small class="text-muted">{{ comm.date_post|date:"d/m/Y" }}</small>
+                    </div>
+                    <p class="mb-0 small text-muted">{{ comm.contenu }}</p>
+                </div>
+                {% empty %}
+                    <p class="text-center text-muted py-4">Soyez le premier à donner votre avis !</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

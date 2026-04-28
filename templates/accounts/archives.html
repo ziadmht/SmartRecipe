@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Archives Personnelles - SmartRice{% endblock %}
+
+{% block extra_css %}
+<style>
+    .archive-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        padding: 40px 0;
+        color: white;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 20px rgba(46, 125, 50, 0.1);
+    }
+    
+    .nav-pills .nav-link {
+        color: #64748b;
+        font-weight: 600;
+        padding: 12px 25px;
+        border-radius: 12px;
+        transition: 0.3s;
+    }
+    .nav-pills .nav-link.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 8px 15px rgba(46, 125, 50, 0.2);
+    }
+
+    .archive-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        transition: 0.3s;
+        background: white;
+        height: 100%;
+        overflow: hidden;
+    }
+    .archive-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+        border-color: var(--primary);
+    }
+
+    .news-img { height: 150px; width: 100%; object-fit: cover; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="archive-header text-center">
+    <div class="container">
+        <h1 class="fw-bold mb-2"><i class="fas fa-bookmark me-3"></i>Mon Coffre-fort</h1>
+        <p class="opacity-75 lead">Retrouvez toutes vos recettes et actualités sauvegardées.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Navigation par onglets -->
+    <ul class="nav nav-pills justify-content-center mb-5" id="archiveTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="recipes-tab" data-bs-toggle="pill" data-bs-target="#recipes" type="button">
+                <i class="fas fa-utensils me-2"></i> Recettes Favoris ({{ recettes|length }})
+            </button>
+        </li>
+        <li class="nav-item ms-3">
+            <button class="nav-link" id="news-tab" data-bs-toggle="pill" data-bs-target="#news" type="button">
+                <i class="fas fa-newspaper me-2"></i> News Archivées ({{ news|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="archiveTabsContent">
+        <!-- Onglet Recettes -->
+        <div class="tab-pane fade show active" id="recipes">
+            <div class="row g-4">
+                {% for recette in recettes %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="archive-card">
+                        <div class="position-relative">
+                            {% if recette.image %}
+                                <img src="{{ recette.image.url }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                            {% endif %}
+                            <div class="position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-white text-dark shadow-sm">{{ recette.get_niveau_requis_display }}</span>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <h6 class="fw-bold text-dark mb-2 text-truncate">{{ recette.titre }}</h6>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <small class="text-muted"><i class="far fa-clock"></i> {{ recette.temps_total }} min</small>
+                                <a href="{% url 'recipes:detail' recette.id %}" class="btn btn-sm btn-primary rounded-pill px-3">Voir</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" style="width: 100px; opacity: 0.2;" class="mb-4">
+                    <h5 class="text-muted">Aucune recette sauvegardée pour le moment.</h5>
+                    <a href="{% url 'recipes:list' %}" class="btn btn-outline-primary rounded-pill mt-3">Parcourir les recettes</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Onglet News -->
+        <div class="tab-pane fade" id="news">
+            <div class="row g-4">
+                {% for article in news %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="archive-card d-flex flex-row p-3 align-items-center">
+                        <img src="{{ article.get_image }}" class="rounded-3 news-img" style="width: 100px; height: 100px;">
+                        <div class="ms-3 overflow-hidden">
+                            <h6 class="fw-bold mb-1 text-truncate">{{ article.title }}</h6>
+                            <p class="small text-muted mb-2 text-truncate">{{ article.source }}</p>
+                            <a href="{{ article.link }}" target="_blank" class="btn btn-sm btn-light border rounded-pill px-3">Lire l'article</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3209/3209251.png" style="width: 100px; opacity: 0.2;" class="mb-4">
+                    <h5 class="text-muted">Votre archive d'actualités est vide.</h5>
+                    <a href="{% url 'community:news_feed' %}" class="btn btn-outline-primary rounded-pill mt-3">Voir les actualités</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

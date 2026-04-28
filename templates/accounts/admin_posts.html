@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Posts - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📸 Gestion des Posts</h1>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-secondary">← Retour au Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Tous les Posts ({{ posts|length }})</h5>
+        </div>
+        <div class="card-body">
+            {% if posts %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Auteur</th>
+                                <th>Contenu</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for post in posts %}
+                            <tr>
+                                <td>
+                                    <strong>{{ post.auteur.username }}</strong>
+                                    {% if post.auteur.is_chef %}<span class="badge badge-info">Chef</span>{% endif %}
+                                    {% if post.auteur.is_premium %}<span class="badge badge-warning">Premium</span>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="post-content">
+                                        {% if post.image %}
+                                            <img src="{{ post.image.url }}" alt="Post image" class="img-thumbnail" style="max-width: 100px; max-height: 100px;">
+                                        {% endif %}
+                                        <p class="mb-1">{{ post.legende|truncatechars:100 }}</p>
+                                        {% if post.recette_liee %}
+                                            <small class="text-muted">Lié à : {{ post.recette_liee.titre }}</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ post.date_publication|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <p class="text-muted small">Utiliser Django Admin</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">Aucun post trouvé.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.post-content img {
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

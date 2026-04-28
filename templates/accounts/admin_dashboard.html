@@ -1,0 +1,245 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}SmartRice Admin | Dashboard{% endblock %}
+
+{% block admin_extra_css %}
+<style>
+    :root {
+        --admin-bg: #f8fafc;
+        --admin-card: #ffffff;
+        --admin-primary: #6366f1;
+        --admin-success: #10b981;
+        --admin-warning: #f59e0b;
+        --admin-danger: #ef4444;
+    }
+
+    body { background-color: var(--admin-bg); }
+    
+    .stat-card {
+        background: var(--admin-card);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    
+    .stat-icon {
+        width: 54px; height: 54px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .admin-card {
+        background: white; border-radius: 24px;
+        border: 1px solid rgba(0,0,0,0.05);
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+    }
+    
+    .table thead th {
+        background: #f8fafc;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        color: #64748b;
+        border: none;
+        padding: 16px 24px;
+    }
+    
+    .table tbody td {
+        padding: 20px 24px;
+        border-color: #f1f5f9;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .badge-soft { padding: 6px 12px; border-radius: 50px; font-weight: 700; font-size: 0.7rem; }
+    
+    .live-dot {
+        height: 8px; width: 8px; border-radius: 50%; display: inline-block;
+        animation: pulse-green 2s infinite;
+    }
+    @keyframes pulse-green {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h1 class="fw-bold text-dark mb-1">Système Central de Pilotage</h1>
+        <p class="text-muted mb-0">Surveillance des données et modération de la plateforme SmartRice.</p>
+    </div>
+    <div class="d-flex gap-3">
+        <div class="d-none d-md-flex align-items-center bg-white px-4 py-2 rounded-pill shadow-sm border">
+            <span class="live-dot bg-success me-2"></span>
+            <span class="small fw-bold text-dark">SERVEUR : <span class="text-success">ONLINE</span></span>
+        </div>
+        <button class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm">
+            <i class="fas fa-download me-2"></i> Export Data
+        </button>
+    </div>
+</div>
+
+<!-- Grid de Statistiques -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between mb-4">
+                <div class="stat-icon" style="background: #eef2ff; color: #4f46e5;"><i class="fas fa-users"></i></div>
+                <div class="text-success small fw-bold"><i class="fas fa-caret-up"></i> 12.5%</div>
+            </div>
+            <div class="text-muted small fw-bold text-uppercase mb-1">Utilisateurs Actifs</div>
+            <div class="h2 fw-bold mb-0 text-dark">{{ total_users }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between mb-4">
+                <div class="stat-icon" style="background: #ecfdf5; color: #059669;"><i class="fas fa-utensils"></i></div>
+                <div class="text-primary small fw-bold">Live</div>
+            </div>
+            <div class="text-muted small fw-bold text-uppercase mb-1">Total Recettes</div>
+            <div class="h2 fw-bold mb-0 text-dark">{{ total_recipes }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between mb-4">
+                <div class="stat-icon" style="background: #fffbeb; color: #d97706;"><i class="fas fa-crown"></i></div>
+                <div class="text-warning small fw-bold">Premium</div>
+            </div>
+            <div class="text-muted small fw-bold text-uppercase mb-1">Membres VIP</div>
+            <div class="h2 fw-bold mb-0 text-dark">{{ total_premium }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between mb-4">
+                <div class="stat-icon" style="background: #f0f9ff; color: #0284c7;"><i class="fas fa-certificate"></i></div>
+                <div class="text-info small fw-bold">Verified</div>
+            </div>
+            <div class="text-muted small fw-bold text-uppercase mb-1">Chefs Certifiés</div>
+            <div class="h2 fw-bold mb-0 text-dark">{{ total_verified_chefs }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xxl-9 col-xl-8">
+        <div class="admin-card">
+            <div class="px-4 py-4 d-flex justify-content-between align-items-center border-bottom">
+                <h5 class="fw-bold mb-0">Gestion des Utilisateurs Récents</h5>
+                <a href="{% url 'accounts:admin_users' %}" class="btn btn-light btn-sm rounded-pill px-3 fw-bold">Voir Tout</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Profil</th>
+                            <th>Statistiques</th>
+                            <th>Abonnement</th>
+                            <th>Rôles</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in dashboard_users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if user.avatar %}
+                                        <img src="{{ user.avatar.url }}" class="rounded-circle me-3 shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-light me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ user.username }}</div>
+                                        <div class="text-muted small" style="font-size: 0.7rem;">{{ user.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-3 text-center">
+                                    <div>
+                                        <div class="fw-bold small">{{ user.recipe_count }}</div>
+                                        <div class="text-muted text-uppercase" style="font-size: 0.55rem;">Recettes</div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small">{{ user.like_count }}</div>
+                                        <div class="text-muted text-uppercase" style="font-size: 0.55rem;">Likes</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if user.is_premium %}
+                                    <span class="badge-soft bg-warning bg-opacity-10 text-warning">PREMIUM</span>
+                                {% else %}
+                                    <span class="text-muted small">Standard</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    {% if user.is_admin %}<span class="badge bg-dark rounded-pill px-2 py-1" style="font-size: 0.6rem;">ADMIN</span>{% endif %}
+                                    {% if user.is_chef %}<span class="badge bg-primary rounded-pill px-2 py-1" style="font-size: 0.6rem;">CHEF</span>{% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-light rounded-circle shadow-sm" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4">
+                                    {% if not user.is_admin %}
+                                        <li><a class="dropdown-item py-2" href="{% url 'accounts:admin_toggle_chef' user.id %}"><i class="fas fa-hat-chef me-2"></i>Toggle Chef</a></li>
+                                        <li><a class="dropdown-item py-2" href="{% url 'accounts:admin_toggle_premium' user.id %}"><i class="fas fa-gem me-2"></i>Offrir Premium</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-2 text-danger" href="{% url 'accounts:admin_toggle_active' user.id %}"><i class="fas fa-ban me-2"></i>Bannir</a></li>
+                                    {% endif %}
+                                </ul>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xxl-3 col-xl-4">
+        <div class="admin-card h-100">
+            <div class="px-4 py-4 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Activités Récentes</h5>
+                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">{{ recent_actions|length }}</span>
+            </div>
+            <div class="p-4">
+                {% for action in recent_actions|slice:":8" %}
+                <div class="d-flex mb-4">
+                    <div class="flex-shrink-0 mt-1">
+                        <div class="bg-light text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                            <i class="fas fa-history small"></i>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <div class="fw-bold small text-dark">{{ action.get_action_type_display }}</div>
+                        <p class="text-muted mb-0 small" style="font-size: 0.75rem;">{{ action.description|truncatechars:60 }}</p>
+                        <div class="text-muted" style="font-size: 0.65rem;">{{ action.timestamp|timesince }} ago</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 text-muted small">Aucun log récent.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

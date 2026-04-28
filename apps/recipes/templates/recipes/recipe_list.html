@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Découvrir les recettes - SmartRecipe{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1 class="fw-bold mb-0">🔍 Découvrir les recettes</h1>
+        <p class="text-muted mb-0"><strong>{{ total_recettes }}</strong> recettes disponibles</p>
+    </div>
+    
+    <div class="row">
+        <!-- BARRE LATÉRALE - FILTRES -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-success text-white py-3 rounded-top-4 border-0">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-filter me-2"></i>Filtres</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="get" id="filter-form">
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Rechercher</label>
+                            <input type="text" name="q" class="form-control rounded-pill" placeholder="Ingrédient, plat..." value="{{ search_query|default:'' }}">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Type de plat</label>
+                            <select name="type" class="form-select rounded-pill">
+                                <option value="">Tous les types</option>
+                                {% for type in types %}
+                                <option value="{{ type.id }}" {% if current_type == type.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ type.icone }} {{ type.nom }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Catégorie</label>
+                            <select name="categorie" class="form-select rounded-pill">
+                                <option value="">Toutes les catégories</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if current_categorie == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.nom }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Difficulté</label>
+                            <select name="difficulte" class="form-select rounded-pill">
+                                <option value="">Toutes</option>
+                                <option value="facile" {% if current_difficulte == 'facile' %}selected{% endif %}>😊 Facile</option>
+                                <option value="moyen" {% if current_difficulte == 'moyen' %}selected{% endif %}>😐 Moyen</option>
+                                <option value="difficile" {% if current_difficulte == 'difficile' %}selected{% endif %}>😰 Difficile</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success rounded-pill py-2 shadow-sm">
+                                <i class="fas fa-search me-2"></i> Filtrer
+                            </button>
+                            <a href="{% url 'recipes:list' %}" class="btn btn-link text-muted small text-decoration-none text-center">
+                                <i class="fas fa-undo me-1"></i> Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LISTE DES RECETTES -->
+        <div class="col-lg-9">
+            {% if current_regime_name %}
+            <div class="alert alert-info border-0 rounded-4 shadow-sm mb-4 d-flex justify-content-between align-items-center animate__animated animate__fadeIn">
+                <div>
+                    <i class="fas fa-magic me-2"></i> Filtrage par régime : <strong>{{ current_regime_name }}</strong>
+                </div>
+                <a href="{% url 'recipes:list' %}" class="btn btn-sm btn-outline-info rounded-pill px-3">Enlever le filtre</a>
+            </div>
+            {% endif %}
+            
+            <div class="row g-4">
+                {% for recette in page_obj %}
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="position-relative">
+                            {% if recette.image %}
+                            <img src="{{ recette.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fas fa-utensils fa-3x text-muted opacity-25"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Badge difficulté -->
+                            <span class="position-absolute top-0 end-0 m-3 badge rounded-pill 
+                                {% if recette.difficulte == 'facile' %}bg-success
+                                {% elif recette.difficulte == 'moyen' %}bg-warning text-dark
+                                {% else %}bg-danger{% endif %} shadow-sm">
+                                {{ recette.get_difficulte_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="card-body p-4">
+                            <div class="mb-2">
+                                {% for type in recette.types.all %}
+                                <span class="badge bg-light text-success me-1 border">{{ type.icone }} {{ type.nom }}</span>
+                                {% endfor %}
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2">{{ recette.titre }}</h5>
+                            <p class="text-muted small mb-3">{{ recette.description_courte|truncatechars:100 }}</p>
+                            
+                            <div class="d-flex text-muted small mb-3">
+                                <span class="me-3"><i class="far fa-clock me-1"></i>{{ recette.temps_total }} min</span>
+                                <span class="me-3"><i class="fas fa-users me-1"></i>{{ recette.nb_personnes }} pers.</span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                                <div class="small text-muted">Par <a href="{% url 'accounts:public_profile' recette.auteur.username %}" class="text-success fw-bold text-decoration-none">{{ recette.auteur.username }}</a></div>
+                                <a href="{% url 'recipes:detail' recette.pk %}" class="btn btn-outline-success btn-sm rounded-pill px-3">Voir la recette</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="bg-white p-5 rounded-4 text-center shadow-sm">
+                        <i class="fas fa-search fa-3x text-muted mb-3 opacity-25"></i>
+                        <h3>Aucune recette trouvée</h3>
+                        <p class="text-muted">Essayez de modifier vos filtres ou de faire une recherche différente.</p>
+                        <a href="{% url 'recipes:list' %}" class="btn btn-success rounded-pill mt-3 px-4">Voir tout</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- PAGINATION -->
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link rounded-start-pill px-3" href="?page={{ page_obj.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{k}}={{v}}{% endif %}{% endfor %}">Précédent</a></li>
+                    {% endif %}
+                    
+                    <li class="page-item active"><span class="page-link px-4">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span></li>
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link rounded-end-pill px-3" href="?page={{ page_obj.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{k}}={{v}}{% endif %}{% endfor %}">Suivant</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

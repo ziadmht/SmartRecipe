@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Centre Nutritionnel - SmartRecipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .regime-hero {
+        background: linear-gradient(135deg, #1d4350 0%, #4a90e2 100%);
+        padding: 80px 0;
+        border-radius: 0 0 40px 40px;
+        margin-top: -2rem;
+        color: white;
+    }
+    .regime-card {
+        border: none;
+        border-radius: 24px;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+    .regime-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: #e3f2fd;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #1976d2;
+    }
+    .avoid-list {
+        background: #fff5f5;
+        border-radius: 12px;
+        padding: 12px 15px;
+        border-left: 4px solid #fc8181;
+    }
+    .pill-count {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #2e7d32;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="regime-hero text-center mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">Centre d'Expertise Nutritionnelle</h1>
+        <p class="lead opacity-75 mx-auto" style="max-width: 650px;">
+            Découvrez comment nos algorithmes adaptent chaque recette à vos besoins physiologiques et médicaux.
+        </p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        {% for regime in regimes %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card regime-card h-100 p-4 shadow-sm border-0 position-relative">
+                <div class="pill-count">
+                    <i class="fas fa-utensils me-1"></i> {{ regime.utilisateurs.count }} membres
+                </div>
+                
+                <div class="d-flex align-items-center mb-4">
+                    <div class="icon-box me-3 shadow-sm">
+                        {{ regime.icone }}
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark">{{ regime.nom }}</h4>
+                        <small class="text-primary fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.65rem;">Protocole Certifié</small>
+                    </div>
+                </div>
+
+                <div class="flex-grow-1">
+                    <p class="text-muted small mb-4" style="line-height: 1.6;">
+                        {{ regime.description }}
+                    </p>
+                </div>
+
+                <div class="avoid-list">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-exclamation-triangle text-danger me-2 small"></i>
+                        <span class="text-danger fw-bold small text-uppercase" style="font-size: 0.65rem;">Restriction Majeure :</span>
+                    </div>
+                    <p class="small text-dark mb-0 fw-medium">
+                        {{ regime.ingredients_a_eviter }}
+                    </p>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                    <a href="{% url 'recipes:list' %}?regime={{ regime.id }}&regime_filter=off" class="btn btn-link p-0 text-success text-decoration-none small fw-bold">
+                        Voir les recettes <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="bg-white p-5 rounded-5 shadow-sm">
+                <i class="fas fa-notes-medical fa-4x text-muted mb-3 opacity-25"></i>
+                <h3 class="text-muted">Aucun protocole nutritionnel disponible</h3>
+                <p class="text-muted">Notre équipe de diététiciens travaille sur de nouveaux régimes.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

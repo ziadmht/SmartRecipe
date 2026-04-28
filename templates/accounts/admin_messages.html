@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Messages - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>💬 Gestion des Messages</h1>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-secondary">← Retour au Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Tous les Messages ({{ messages|length }})</h5>
+        </div>
+        <div class="card-body">
+            {% if messages %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Expéditeur</th>
+                                <th>Destinataire</th>
+                                <th>Type</th>
+                                <th>Contenu</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in messages %}
+                            <tr>
+                                <td>
+                                    <strong>{{ message.expediteur.username }}</strong>
+                                    {% if message.expediteur.is_chef %}<span class="badge badge-info">Chef</span>{% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ message.destinataire.username }}</strong>
+                                    {% if message.destinataire.is_chef %}<span class="badge badge-info">Chef</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if message.type_message == 'audio' %}
+                                        <span class="badge badge-primary">🎙️ Audio</span>
+                                    {% elif message.type_message == 'recette' %}
+                                        <span class="badge badge-success">📖 Recette</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">💬 Texte</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if message.recette_partagee %}
+                                        <em>Partage de recette : {{ message.recette_partagee.titre }}</em>
+                                    {% elif message.vocal %}
+                                        <em>Fichier audio</em>
+                                    {% else %}
+                                        {{ message.texte|truncatechars:50 }}
+                                    {% endif %}
+                                    {% if message.emoji %}
+                                        {{ message.emoji }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ message.date_envoi|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <p class="text-muted small">Utiliser Django Admin</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">Aucun message trouvé.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

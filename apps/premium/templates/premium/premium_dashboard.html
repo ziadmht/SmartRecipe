@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SmartRice Elite - Immersion Gastronomique{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --elite-emerald: #059669;
+        --elite-gold: #d97706;
+        --elite-bg: #f8fafc;
+        --insta-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+
+    body { background-color: var(--elite-bg); font-family: 'Poppins', sans-serif; }
+
+    /* --- Hero Animé --- */
+    .premium-hero {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1556910103-1c02745a300e?q=80&w=2000&auto=format&fit=crop');
+        background-size: cover; background-position: center;
+        padding: 80px 0; color: white; border-radius: 0 0 50px 50px;
+        margin-bottom: 50px; position: relative; overflow: hidden;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .premium-hero::after {
+        content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+        background: linear-gradient(to top, var(--elite-bg), transparent);
+    }
+
+    /* --- Section Live Immersive --- */
+    .live-event-card {
+        background: white; border-radius: 30px; overflow: hidden;
+        border: none; box-shadow: 0 20px 40px rgba(239, 68, 68, 0.15);
+        margin-bottom: 60px; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .live-event-card:hover { transform: scale(1.02); }
+    
+    .live-chef-overlay {
+        position: relative; height: 350px;
+        background: #000;
+    }
+    .live-chef-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+    
+    .live-indicator {
+        position: absolute; top: 30px; left: 30px;
+        background: #ef4444; color: white; padding: 8px 20px;
+        border-radius: 50px; font-weight: 900; letter-spacing: 2px;
+        animation: blink 1s infinite;
+    }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    /* --- Cartes Sessions "Ticket Style" --- */
+    .session-ticket {
+        background: white; border-radius: 24px; padding: 25px;
+        border-left: 6px solid var(--elite-emerald);
+        transition: 0.3s; height: 100%; position: relative;
+    }
+    .session-ticket:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+    
+    .chef-avatar-ring {
+        width: 80px; height: 80px; padding: 3px; border-radius: 50%;
+        background: var(--insta-gradient); margin-bottom: 15px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .chef-avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid white; }
+
+    /* --- Recettes Premium Grid --- */
+    .gold-recipe-card {
+        background: white; border-radius: 20px; overflow: hidden;
+        border: 1px solid #e2e8f0; transition: 0.3s;
+    }
+    .gold-recipe-card:hover { border-color: var(--elite-gold); }
+    .recipe-image-wrap { position: relative; height: 220px; }
+    .recipe-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .gold-badge {
+        position: absolute; top: 15px; right: 15px;
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+        color: white; padding: 5px 15px; border-radius: 50px;
+        font-weight: 700; font-size: 0.75rem; box-shadow: 0 4px 10px rgba(180, 83, 9, 0.3);
+    }
+
+    /* --- Sidebar Widgets --- */
+    .elite-sidebar-card {
+        background: white; border-radius: 24px; padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="premium-hero">
+    <div class="container hero-content text-center">
+        <span class="badge bg-warning text-dark px-4 py-2 rounded-pill fw-bold mb-3 shadow-lg" data-aos="zoom-in">MEMBRE {{ user.get_premium_level|upper }} ELITE</span>
+        <h1 class="display-3 fw-bold mb-3" data-aos="fade-up">L'Art de Vivre SmartRice</h1>
+        <p class="lead opacity-90" data-aos="fade-up" data-aos-delay="100">Vos rendez-vous exclusifs avec les plus grands chefs.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- 🔴 SECTION LIVE (Si une session est lancée) -->
+    {% for live in enrolled_lives %}
+        {% if live.statut == 'live' %}
+        <div class="live-event-card animate-fade-in" data-aos="fade-up">
+            <div class="row g-0">
+                <div class="col-lg-7 live-chef-overlay">
+                    {% if live.chef.avatar %}
+                        <img src="{{ live.chef.avatar.url }}" class="live-chef-img">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?q=80&w=1000&auto=format&fit=crop" class="live-chef-img">
+                    {% endif %}
+                    <div class="live-indicator">EN DIRECT</div>
+                    <div class="position-absolute bottom-0 left-0 p-5 text-white w-100" style="background: linear-gradient(transparent, rgba(0,0,0,0.9));">
+                        <h2 class="display-5 fw-bold mb-1">{{ live.titre }}</h2>
+                        <p class="lead mb-0">Cuisinez en temps réel avec le Chef {{ live.chef.username }}</p>
+                    </div>
+                </div>
+                <div class="col-lg-5 p-5 d-flex flex-column justify-content-center">
+                    <div class="mb-4">
+                        <h6 class="text-danger fw-bold mb-3"><i class="fas fa-users me-2"></i> {{ live.participants.count }} PERSONNES CONNECTÉES</h6>
+                        <p class="text-muted">{{ live.description }}</p>
+                    </div>
+                    <a href="{{ live.url_zoom }}" target="_blank" class="btn btn-danger btn-lg rounded-pill py-3 fw-bold shadow-lg">REJOINDRE LE STUDIO LIVE</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <!-- Agenda -->
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold m-0"><i class="far fa-calendar-check me-2 text-success"></i>Votre Agenda Elite</h4>
+                    <span class="badge bg-light text-dark">{{ enrolled_lives|length }} Réservations</span>
+                </div>
+                
+                <div class="row g-4">
+                    {% for live in enrolled_lives %}
+                        {% if live.statut == 'planned' %}
+                        <div class="col-md-6" data-aos="fade-up">
+                            <div class="session-ticket">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="chef-avatar-ring">
+                                        <img src="{% if live.chef.avatar %}{{ live.chef.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ live.chef.username }}{% endif %}" class="chef-avatar-img">
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-dark">{{ live.date_heure|date:"d M" }}</div>
+                                        <div class="text-success small fw-bold">{{ live.date_heure|date:"H:i" }}</div>
+                                    </div>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-2">{{ live.titre }}</h5>
+                                <p class="small text-muted mb-4">{{ live.description|truncatechars:80 }}</p>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-light rounded-pill btn-sm px-3 fw-bold" disabled>Chef {{ live.chef.username }}</button>
+                                    <a href="{% url 'premium:toggle_enrollment' live.id %}" class="btn btn-outline-danger btn-sm border-0 ms-auto" title="Annuler ma place"><i class="fas fa-times"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% empty %}
+                        <div class="col-12 text-center py-5 bg-white rounded-4 border border-dashed">
+                            <i class="fas fa-calendar-plus fa-3x text-light mb-3"></i>
+                            <h5 class="text-muted">Aucune Masterclass réservée</h5>
+                            <a href="#browse" class="btn btn-success rounded-pill mt-3 px-4">Explorer les sessions</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Recettes -->
+            <section id="browse">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold m-0"><i class="fas fa-star me-2 text-warning"></i>Bibliothèque Gold</h4>
+                    <a href="{% url 'recipes:list' %}" class="text-muted small text-decoration-none">Voir tout <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+                <div class="row g-4">
+                    {% for recipe in premium_recipes %}
+                    <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                        <div class="gold-recipe-card">
+                            <div class="recipe-image-wrap">
+                                {% if recipe.image %}
+                                    <img src="{{ recipe.image.url }}">
+                                {% endif %}
+                                <div class="gold-badge">RECETTE ELITE</div>
+                            </div>
+                            <div class="p-3">
+                                <h6 class="fw-bold mb-2 text-truncate">{{ recipe.titre }}</h6>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{% if recipe.auteur.avatar %}{{ recipe.auteur.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ recipe.auteur.username }}{% endif %}" class="rounded-circle me-2" style="width: 20px; height: 20px; object-fit: cover;">
+                                        <span class="x-small text-muted">{{ recipe.auteur.username }}</span>
+                                    </div>
+                                    <a href="{% url 'recipes:detail' recipe.pk %}" class="btn btn-dark btn-sm rounded-pill px-3 py-1 fw-bold" style="font-size: 0.65rem;">CUISINER</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="col-lg-4">
+            <div class="sticky-top" style="top: 100px;">
+                <!-- Sessions Disponibles -->
+                <div class="elite-sidebar-card">
+                    <h6 class="fw-bold mb-4">Masterclasses à la Une</h6>
+                    {% for live in available_lives %}
+                    <div class="d-flex gap-3 mb-4 align-items-center">
+                        <div class="flex-shrink-0">
+                            <img src="{% if live.chef.avatar %}{{ live.chef.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ live.chef.username }}{% endif %}" class="rounded-3" style="width: 60px; height: 60px; object-fit: cover;">
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <div class="fw-bold small text-truncate">{{ live.titre }}</div>
+                            <div class="text-muted x-small mb-2">{{ live.date_heure|date:"d M @ H:i" }}</div>
+                            <a href="{% url 'premium:toggle_enrollment' live.id %}" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-bold" style="font-size: 0.65rem;">RÉSERVER</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="small text-muted">Revenez bientôt pour de nouveaux lives.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Vos Chefs -->
+                <div class="elite-sidebar-card">
+                    <h6 class="fw-bold mb-3">Votre Brigade de Chefs</h6>
+                    {% for chef in followed_chefs %}
+                    <div class="d-flex align-items-center justify-content-between mb-3 p-2 rounded-3 hover-light transition-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-ring" style="padding: 1px; width: 40px; height: 40px; margin: 0;">
+                                <img src="{% if chef.avatar %}{{ chef.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ chef.username }}{% endif %}" class="post-avatar" style="width: 100%; height: 100%; margin: 0;">
+                            </div>
+                            <div class="fw-bold small">{{ chef.username }}</div>
+                        </div>
+                        <a href="{% url 'accounts:messages' %}?with={{ chef.username }}" class="btn btn-light btn-sm rounded-circle"><i class="fas fa-comment-dots"></i></a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

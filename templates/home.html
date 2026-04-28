@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - L'Excellence Culinaire{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section Ultra */
+    .hero-wrap {
+        position: relative; padding: 120px 0; overflow: hidden;
+        background: radial-gradient(circle at 80% 20%, #f0f9f1 0%, #ffffff 100%);
+        border-radius: 0 0 100px 100px; margin-top: -3rem;
+    }
+    .hero-title { font-size: 4.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -3px; }
+    .hero-img-floating {
+        border-radius: 40px; box-shadow: 25px 25px 70px rgba(0,0,0,0.12);
+        max-width: 100%; height: auto;
+        transform: perspective(1500px) rotateY(-10deg);
+        transition: 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .hero-img-floating:hover { transform: perspective(1500px) rotateY(0deg) scale(1.02); }
+
+    /* Member Welcome */
+    .member-banner {
+        background: #111827; color: white; border-radius: 40px; padding: 60px;
+        position: relative; overflow: hidden; margin-top: -2rem;
+    }
+    .member-banner::after {
+        content: ''; position: absolute; top: -100px; right: -100px; width: 300px; height: 300px;
+        background: var(--primary); border-radius: 50%; opacity: 0.1; filter: blur(60px);
+    }
+
+    /* Step Cards */
+    .step-card {
+        background: white; padding: 40px; border-radius: 30px;
+        border: 1px solid rgba(0,0,0,0.05); transition: 0.4s; height: 100%;
+    }
+    .step-card:hover { border-color: var(--primary); transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+
+    /* Category Cards */
+    .cat-card {
+        height: 200px; border-radius: 32px; display: flex; align-items: center; justify-content: center;
+        background-size: cover; background-position: center; position: relative;
+        text-decoration: none; color: white; font-weight: 800; font-size: 1.3rem;
+        overflow: hidden; transition: 0.5s;
+    }
+    .cat-card::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.4); transition: 0.3s; }
+    .cat-card:hover::before { background: rgba(46, 125, 50, 0.6); }
+    .cat-card span { position: relative; z-index: 2; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if not user.is_authenticated %}
+    <!-- HERO (INVITÉ) -->
+    <section class="hero-wrap mb-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="mb-4">
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold">NOUVEAU STUDIO 2026</span>
+                    </div>
+                    <h1 class="hero-title mb-4">Cuisinez<br><span class="text-primary">Mieux</span>. Vivez<br><span class="text-success">Sain</span>.</h1>
+                    <p class="lead text-muted mb-5">Rejoignez 100,000+ passionnés et apprenez les secrets des chefs étoilés en direct.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg px-5 py-3 shadow-lg">Rejoindre l'aventure</a>
+                        <a href="{% url 'recipes:list' %}" class="btn btn-outline-dark btn-lg rounded-pill px-5 py-3">Explorer</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0 text-center" data-aos="fade-left">
+                    <img src="https://images.pexels.com/photos/887827/pexels-photo-887827.jpeg?auto=compress&cs=tinysrgb&w=1000" class="img-fluid hero-img-floating" alt="Cooking Art">
+                </div>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <!-- DASHBOARD (CONNECTÉ) -->
+    <div class="member-banner mb-5 animate-fade-in" data-aos="zoom-in">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">Ravi de vous voir, {{ user.username }} ! 👋</h1>
+                <p class="lead opacity-75 mb-4">Découvrez vos recommandations basées sur vos régimes préférés.</p>
+                <div class="d-flex gap-2">
+                    {% if user.is_premium %}<span class="badge bg-warning text-dark px-3 py-2 shadow-sm">PREMIUM PLATINNIUM</span>{% endif %}
+                    {% for r in user_regimes %}<span class="badge bg-success bg-opacity-50 text-white px-3 py-2">{{ r.nom }}</span>{% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4">
+                <a href="{% url 'recipes:create' %}" class="btn btn-success btn-lg rounded-pill px-4 fw-bold shadow-lg border-2 border-white">
+                    <i class="fas fa-plus-circle me-2"></i> Publier une Recette
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECOMMANDATIONS -->
+    {% if has_regime %}
+    <section class="mb-5 py-4">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <h2 class="fw-bold h1 mb-0" data-aos="fade-right">Adapté à vos régimes ({{ user_regimes|join:", " }})</h2>
+            <a href="{% url 'accounts:profile' %}" class="text-primary fw-bold text-decoration-none small">Ajuster <i class="fas fa-cog"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for recette in recettes_recommandees %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                {% include 'recipes/recipe_card_partial.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% endif %}
+
+<!-- UNIVERS CULINAIRES -->
+<section class="container py-5 mb-5">
+    <h2 class="fw-bold h1 mb-5" data-aos="fade-up">Explorez nos Univers</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
+            <a href="#" class="cat-card" style="background-image: url('https://images.pexels.com/photos/1640774/pexels-photo-1640774.jpeg?auto=compress&cs=tinysrgb&w=600');">
+                <span>Healthy Living 🥗</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
+            <a href="#" class="cat-card" style="background-image: url('https://images.pexels.com/photos/1273765/pexels-photo-1273765.jpeg?auto=compress&cs=tinysrgb&w=600');">
+                <span>Pasta Master 🍝</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
+            <a href="#" class="cat-card" style="background-image: url('https://images.pexels.com/photos/2144112/pexels-photo-2144112.jpeg?auto=compress&cs=tinysrgb&w=600');">
+                <span>Haute Pâtisserie 🍰</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3" data-aos="zoom-in" data-aos-delay="400">
+            <a href="#" class="cat-card" style="background-image: url('https://images.pexels.com/photos/1267320/pexels-photo-1267320.jpeg?auto=compress&cs=tinysrgb&w=600');">
+                <span>Grillades & BBQ 🔥</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- DERNIÈRES INSPIRATIONS -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold h1 mb-0" data-aos="fade-up">Inspirations du Moment</h2>
+        <a href="{% url 'recipes:list' %}" class="btn btn-outline-dark rounded-pill fw-bold">Tout voir</a>
+    </div>
+    <div class="row g-4">
+        {% for recette in recettes_generales %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            {% include 'recipes/recipe_card_partial.html' %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

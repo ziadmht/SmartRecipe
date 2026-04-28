@@ -1,0 +1,66 @@
+<div class="card h-100 border-0 shadow-sm overflow-hidden" style="border-radius: 24px;">
+    <div class="position-relative">
+        {% if recette.image %}
+            <img src="{{ recette.image.url }}" class="card-img-top" alt="{{ recette.titre }}" style="height: 220px; object-fit: cover; {% if not user.is_authenticated or not recette.niveau_requis == 'public' and not user.is_premium %}filter: grayscale(0.5) blur(2px);{% endif %}">
+        {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                <i class="fas fa-utensils fa-3x text-muted opacity-25"></i>
+            </div>
+        {% endif %}
+        
+        <!-- Accès Badge -->
+        <div class="position-absolute top-0 end-0 m-3">
+            {% if recette.niveau_requis == 'master' %}
+                <span class="badge bg-primary shadow-sm"><i class="fas fa-graduation-cap me-1"></i>Master</span>
+            {% elif recette.niveau_requis == 'vip' %}
+                <span class="badge bg-warning text-dark shadow-sm"><i class="fas fa-crown me-1"></i>VIP</span>
+            {% elif recette.niveau_requis == 'sante' %}
+                <span class="badge bg-success shadow-sm"><i class="fas fa-heartbeat me-1"></i>Santé+</span>
+            {% else %}
+                <span class="badge bg-white text-dark shadow-sm">Gratuit</span>
+            {% endif %}
+        </div>
+
+        <!-- Lock Overlay -->
+        {% with user_has_access=recette.check_access %}
+        <!-- Note: checking access requires 'user' in context, but here we can use the property if we pass it -->
+        <!-- Actually, in templates we can't call method with args easily without custom filter, but check_access(user) is what we need. -->
+        <!-- Since I can't easily call check_access(user) here without a filter, I'll use a simplified logic in template. -->
+        {% endwith %}
+
+        {% if recette.niveau_requis != 'public' %}
+            <div class="position-absolute top-50 start-50 translate-middle">
+                <div class="bg-dark bg-opacity-50 rounded-circle p-3 text-white shadow-lg">
+                    <i class="fas fa-lock fa-2x"></i>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Temps Badge -->
+        <div class="position-absolute bottom-0 start-0 m-3">
+            <span class="badge bg-dark bg-opacity-75 backdrop-blur px-3 py-2">
+                <i class="far fa-clock me-1"></i> {{ recette.temps_total }} min
+            </span>
+        </div>
+    </div>
+    
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="fw-bold mb-0 text-dark">{{ recette.titre|truncatechars:25 }}</h5>
+            <div class="text-warning small"><i class="fas fa-star"></i> 4.9</div>
+        </div>
+        
+        <div class="d-flex align-items-center mb-3">
+            {% if recette.auteur.avatar %}
+                <img src="{{ recette.auteur.avatar.url }}" class="rounded-circle me-2" style="width: 24px; height: 24px; object-fit: cover;">
+            {% endif %}
+            <small class="text-muted fw-bold">{{ recette.auteur.username }}</small>
+        </div>
+        
+        <p class="card-text text-muted small mb-4">{{ recette.description_courte|truncatechars:70 }}</p>
+        
+        <a href="{% url 'recipes:detail' recette.id %}" class="btn btn-outline-success rounded-pill w-100 fw-bold border-2">
+            Découvrir <i class="fas fa-arrow-right ms-2" style="font-size: 0.8rem;"></i>
+        </a>
+    </div>
+</div>

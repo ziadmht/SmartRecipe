@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SmartRecipe Premium - Passez au niveau supérieur{% endblock %}
+
+{% block extra_css %}
+<style>
+    .premium-hero { 
+        background: radial-gradient(circle at top left, #064e3b, #10b981); 
+        color: white; padding: 120px 0; border-radius: 0 0 60px 60px; margin-top: -2rem; 
+        position: relative; overflow: hidden;
+    }
+    .premium-hero::before {
+        content: ''; position: absolute; width: 100%; height: 100%;
+        top: 0; left: 0; background: url('https://www.transparenttextures.com/patterns/cubes.png');
+        opacity: 0.1;
+    }
+    .plan-card { 
+        border-radius: 32px; border: 1px solid #f1f5f9; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        background: white; box-shadow: 0 10px 40px rgba(0,0,0,0.03); 
+    }
+    .plan-card:hover { transform: translateY(-20px); box-shadow: 0 30px 60px rgba(16, 185, 129, 0.15); }
+    .plan-card.featured { border: 2px solid #10b981; position: relative; }
+    .plan-card.featured::after {
+        content: 'RECOMMANDÉ'; position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+        background: #10b981; color: white; padding: 4px 15px; border-radius: 20px; font-size: 0.7rem; font-weight: 800;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="premium-hero text-center mb-5 shadow-lg">
+    <div class="container position-relative">
+        <h1 class="display-2 fw-bold mb-3 animate__animated animate__fadeInUp">L'Excellence Culinaire</h1>
+        <p class="lead mb-0 opacity-75 mx-auto fw-light" style="max-width: 700px; font-size: 1.3rem;">
+            Rejoignez le cercle privé SmartRecipe et transformez votre cuisine en une expérience étoilée.
+        </p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4 justify-content-center">
+        <!-- Forfait Santé+ -->
+        <div class="col-md-4">
+            <div class="card plan-card h-100 p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="bg-light rounded-circle d-inline-block p-3 mb-3 text-success"><i class="fas fa-leaf fa-2x"></i></div>
+                    <h3 class="fw-bold">Pack Santé+</h3>
+                    <h2 class="fw-bold text-dark">9.90€<small class="text-muted fs-6">/mois</small></h2>
+                </div>
+                <ul class="list-unstyled mb-5">
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Recettes Santé illimitées</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Filtres par allergènes</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Support nutritionnel</li>
+                </ul>
+                <a href="{% url 'premium:subscribe' %}?plan=sante" class="btn btn-outline-dark w-100 rounded-pill py-3 fw-bold mt-auto">Choisir ce plan</a>
+            </div>
+        </div>
+
+        <!-- Forfait Master Chef (Featured) -->
+        <div class="col-md-4">
+            <div class="card plan-card featured h-100 p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-block p-3 mb-3 text-success"><i class="fas fa-crown fa-2x"></i></div>
+                    <h3 class="fw-bold">Chef VIP</h3>
+                    <h2 class="fw-bold text-success">19.90€<small class="text-muted fs-6">/mois</small></h2>
+                </div>
+                <ul class="list-unstyled mb-5">
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> <strong>Tout de Santé+</strong></li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Messagerie Directe Chefs</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Recettes Vidéos Exclusives</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Badge Certifié Or</li>
+                </ul>
+                <a href="{% url 'premium:subscribe' %}?plan=vip" class="btn btn-premium w-100 rounded-pill py-3 fw-bold mt-auto shadow">S'abonner Maintenant</a>
+            </div>
+        </div>
+
+        <!-- Forfait Master Class -->
+        <div class="col-md-4">
+            <div class="card plan-card h-100 p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <div class="bg-dark rounded-circle d-inline-block p-3 mb-3 text-white"><i class="fas fa-video fa-2x"></i></div>
+                    <h3 class="fw-bold">Master Class</h3>
+                    <h2 class="fw-bold text-dark">29.90€<small class="text-muted fs-6">/mois</small></h2>
+                </div>
+                <ul class="list-unstyled mb-5">
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> <strong>Tout de Chef VIP</strong></li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> 4 Lives Zoom mensuels</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Coaching personnalisé</li>
+                    <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Accès replay illimité</li>
+                </ul>
+                <a href="{% url 'premium:subscribe' %}?plan=master" class="btn btn-outline-dark w-100 rounded-pill py-3 fw-bold mt-auto">Devenir Master</a>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+
+    <!-- Témoignages -->
+    <div class="mt-5 pt-5 text-center">
+        <h4 class="fw-bold mb-4">Ils nous font confiance</h4>
+        <div class="d-flex justify-content-center gap-5 opacity-50">
+            <i class="fab fa-cc-visa fa-3x"></i>
+            <i class="fab fa-cc-mastercard fa-3x"></i>
+            <i class="fab fa-cc-paypal fa-3x"></i>
+            <i class="fab fa-apple-pay fa-3x"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

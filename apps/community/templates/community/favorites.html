@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Favoris - SmartRecipe{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-2">⭐ Ma Collection</h1>
+        <p class="text-muted">Retrouvez ici toutes vos pépites enregistrées</p>
+    </div>
+
+    <!-- Onglets Recettes / News -->
+    <ul class="nav nav-pills justify-content-center mb-5 gap-3" id="favTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-outline-success active rounded-pill px-4" id="recipes-tab" data-bs-toggle="pill" data-bs-target="#recipes-fav" type="button" role="tab">
+                <i class="fas fa-utensils me-2"></i> Recettes ({{ favoris|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-outline-success rounded-pill px-4" id="news-tab" data-bs-toggle="pill" data-bs-target="#news-fav" type="button" role="tab">
+                <i class="fas fa-newspaper me-2"></i> Actualités ({{ news_favoris|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="favTabsContent">
+        <!-- Tab Recettes -->
+        <div class="tab-pane fade show active" id="recipes-fav" role="tabpanel">
+            <div class="row g-4">
+                {% for recette in favoris %}
+                <div class="col-md-6 col-lg-4">
+                    {% include 'recipes/recipe_card_partial.html' %}
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Vous n'avez pas encore de recettes en favoris.</p>
+                    <a href="{% url 'recipes:list' %}" class="btn btn-success rounded-pill">Découvrir des recettes</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tab News -->
+        <div class="tab-pane fade" id="news-fav" role="tabpanel">
+            <div class="row g-4">
+                {% for item in news_favoris %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                        <div class="position-relative">
+                            <img src="{{ item.image_url }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                            <span class="badge bg-success position-absolute top-0 start-0 m-3">{{ item.source }}</span>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted">{{ item.date_published|date:"d M Y" }}</small>
+                                <button class="btn btn-link p-0 favorite-news-btn" data-id="{{ item.id }}">
+                                    <i class="fas fa-bookmark text-warning"></i>
+                                </button>
+                            </div>
+                            <h5 class="fw-bold mb-3 h6" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ item.title }}</h5>
+                            <a href="{{ item.link }}" target="_blank" class="btn btn-sm btn-outline-success rounded-pill w-100">Lire l'article</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Aucune actualité enregistrée.</p>
+                    <a href="{% url 'community:news_feed' %}" class="btn btn-success rounded-pill">Lire les actualités</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

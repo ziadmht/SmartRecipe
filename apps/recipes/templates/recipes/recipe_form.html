@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - SmartRecipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-title { border-bottom: 2px solid #e9ecef; padding-bottom: 10px; margin-bottom: 25px; color: #2e7d32; font-weight: bold; display: flex; align-items: center; }
+    .section-title i { margin-right: 10px; background: #e8f5e9; padding: 10px; border-radius: 12px; }
+    .media-selector { background: #f8f9fa; border-radius: 20px; padding: 30px; margin-bottom: 30px; border: 2px dashed #dee2e6; }
+    #videoPreviewContainer { display: none; margin-top: 20px; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .video-hint { font-size: 0.8rem; color: #6c757d; margin-top: 5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h1 class="fw-bold mb-0">{{ title }}</h1>
+                <a href="{% url 'recipes:my_recipes' %}" class="btn btn-light rounded-pill px-4">Annuler</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" id="recipeForm">
+                {% csrf_token %}
+                
+                <!-- Section 1: Identité -->
+                <div class="section-title">
+                    <i class="fas fa-info-circle"></i> Informations Générales
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-12 mb-3">{{ form.titre|as_crispy_field }}</div>
+                    <div class="col-md-12 mb-3">{{ form.description_courte|as_crispy_field }}</div>
+                </div>
+
+                <!-- Section 2: Médias Interactifs -->
+                <div class="section-title">
+                    <i class="fas fa-play-circle"></i> Visuel de la Recette
+                </div>
+                <div class="media-selector">
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <label class="form-label fw-bold"><i class="fas fa-image me-2"></i> Image Principale</label>
+                            {{ form.image|as_crispy_field }}
+                            <small class="text-muted">Format recommandé : JPG ou PNG (max 5Mo).</small>
+                        </div>
+                        <div class="col-md-6 ps-md-4">
+                            <label class="form-label fw-bold"><i class="fab fa-youtube me-2 text-danger"></i> Vidéo de Démonstration</label>
+                            {{ form.video_url|as_crispy_field }}
+                            <div class="video-hint">Copiez l'URL de votre vidéo YouTube ou Vimeo.</div>
+                            
+                            <!-- Container Aperçu Vidéo -->
+                            <div id="videoPreviewContainer">
+                                <div class="ratio ratio-16x9">
+                                    <iframe id="videoPreviewFrame" src="" allowfullscreen></iframe>
+                                </div>
+                                <div class="bg-dark text-white p-2 text-center small">Aperçu du cours vidéo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Préparation -->
+                <div class="section-title">
+                    <i class="fas fa-utensils"></i> Cuisine & Ingrédients
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">{{ form.temps_preparation|as_crispy_field }}</div>
+                    <div class="col-md-4">{{ form.temps_cuisson|as_crispy_field }}</div>
+                    <div class="col-md-4">{{ form.nb_personnes|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.difficulte|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.cout|as_crispy_field }}</div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">{{ form.ingredients|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.etapes|as_crispy_field }}</div>
+                </div>
+
+                <!-- Section 4: Classification & Premium -->
+                <div class="section-title">
+                    <i class="fas fa-tags"></i> Classification & Paramètres
+                </div>
+                <div class="row g-3 mb-5">
+                    <div class="col-md-4">{{ form.types|as_crispy_field }}</div>
+                    <div class="col-md-4">{{ form.categories|as_crispy_field }}</div>
+                    <div class="col-md-4">{{ form.regimes_compatibles|as_crispy_field }}</div>
+                </div>
+
+                <div class="card bg-success-subtle border-success-subtle rounded-4 p-4 mb-5">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                {{ form.est_publique }}
+                                <label class="form-check-label fw-bold ms-2">Rendre cette recette publique</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold mb-1"><i class="fas fa-lock me-2 text-warning"></i> Niveau d'accès requis</label>
+                            {{ form.niveau_requis }}
+                            <small class="text-muted d-block mt-1">Définit qui peut voir les détails de cette recette.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pb-5">
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow">
+                        <i class="fas fa-save me-2"></i> Enregistrer ma Recette
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const videoInput = document.querySelector('input[name="video_url"]');
+        const previewContainer = document.getElementById('videoPreviewContainer');
+        const previewFrame = document.getElementById('videoPreviewFrame');
+
+        function updateVideoPreview() {
+            const url = videoInput.value;
+            let embedUrl = "";
+
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                let videoId = "";
+                if (url.includes('v=')) videoId = url.split('v=')[1].split('&')[0];
+                else videoId = url.split('/').pop();
+                embedUrl = `https://www.youtube.com/embed/${videoId}`;
+            } else if (url.includes('vimeo.com')) {
+                let videoId = url.split('/').pop();
+                embedUrl = `https://player.vimeo.com/video/${videoId}`;
+            }
+
+            if (embedUrl) {
+                previewFrame.src = embedUrl;
+                previewContainer.style.display = 'block';
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
+        videoInput.addEventListener('input', updateVideoPreview);
+        // Lancer au chargement si édition
+        if(videoInput.value) updateVideoPreview();
+    });
+</script>
+{% endblock %}

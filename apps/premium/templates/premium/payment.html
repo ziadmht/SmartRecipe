@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement Sécurisé - SmartRecipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-container { max-width: 900px; margin: 0 auto; }
+    .payment-card { 
+        border: none; border-radius: 24px; background: white; 
+        box-shadow: 0 20px 50px rgba(0,0,0,0.05); overflow: hidden;
+    }
+    .plan-summary { background: #f8fafc; border-radius: 16px; padding: 25px; }
+    .method-option {
+        border: 2px solid #f1f5f9; border-radius: 16px; padding: 20px;
+        cursor: pointer; transition: 0.3s; display: flex; align-items: center;
+        margin-bottom: 15px;
+    }
+    .method-option:hover { border-color: #10b981; background: #f0fdf4; }
+    .method-option.active { border-color: #10b981; background: #f0fdf4; }
+    
+    .card-element {
+        background: #f8fafc; border-radius: 12px; padding: 15px; border: 1px solid #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container py-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Finalisez votre abonnement</h1>
+        <p class="text-muted">Paiement 100% sécurisé via protocole SSL</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Résumé de la commande -->
+        <div class="col-lg-5 order-lg-2">
+            <div class="payment-card p-4 h-100">
+                <h5 class="fw-bold mb-4">Résumé</h5>
+                <div class="plan-summary mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Abonnement</span>
+                        <span class="fw-bold text-dark">{{ plan_name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Période</span>
+                        <span class="fw-bold text-dark">30 jours</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Total à payer</span>
+                        <span class="fw-bold text-success h4 mb-0">{{ price }}€</span>
+                    </div>
+                </div>
+                <div class="small text-muted mb-4">
+                    <i class="fas fa-info-circle me-1"></i> Votre abonnement sera activé instantanément après la confirmation.
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire de paiement -->
+        <div class="col-lg-7 order-lg-1">
+            <div class="payment-card p-4 p-md-5">
+                <form method="post" id="payment-form">
+                    {% csrf_token %}
+                    <h5 class="fw-bold mb-4">Mode de paiement</h5>
+                    
+                    <div class="method-option active" onclick="selectMethod('card')">
+                        <input type="radio" name="payment_method" value="card" checked class="d-none">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="fas fa-credit-card text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">Carte Bancaire</div>
+                            <small class="text-muted">Visa, Mastercard, AMEX</small>
+                        </div>
+                        <i class="fas fa-check-circle text-success"></i>
+                    </div>
+
+                    <div id="card-details" class="mb-4 animate__animated animate__fadeIn">
+                        <div class="mb-3">
+                            <label class="small fw-bold text-muted mb-2">Numéro de carte</label>
+                            <div class="card-element">
+                                <span class="text-muted">xxxx xxxx xxxx xxxx</span>
+                                <i class="fab fa-cc-visa float-end opacity-50"></i>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="small fw-bold text-muted mb-2">Expiration</label>
+                                <div class="card-element">MM / YY</div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small fw-bold text-muted mb-2">CVC</label>
+                                <div class="card-element">***</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="method-option" onclick="selectMethod('paypal')">
+                        <input type="radio" name="payment_method" value="paypal" class="d-none">
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="fab fa-paypal text-info"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">PayPal</div>
+                            <small class="text-muted">Paiement rapide via votre compte</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-3 mt-4 animate__animated animate__pulse animate__infinite" style="animation-duration: 2s;">
+                        Confirmer le paiement ({{ price }}€)
+                    </button>
+                    
+                    <div class="text-center mt-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" height="15" class="me-3 opacity-25">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" height="20" class="opacity-25">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectMethod(method) {
+        document.querySelectorAll('.method-option').forEach(opt => opt.classList.remove('active'));
+        const activeOpt = event.currentTarget;
+        activeOpt.classList.add('active');
+        activeOpt.querySelector('input').checked = true;
+        
+        const cardDetails = document.getElementById('card-details');
+        if(method === 'card') {
+            cardDetails.style.display = 'block';
+        } else {
+            cardDetails.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

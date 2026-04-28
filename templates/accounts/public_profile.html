@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profil de {{ user_profile.username }} - SmartRecipe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+        margin-top: 1rem;
+    }
+    .header-cover {
+        height: 200px;
+        background: linear-gradient(135deg, #2e7d32 0%, #a5d6a7 100%);
+        position: relative;
+    }
+    .avatar-wrapper {
+        position: absolute;
+        bottom: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .public-avatar {
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+        border: 6px solid white;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .chef-stat-card {
+        border: 1px solid #f0f0f0;
+        border-radius: 20px;
+        padding: 20px;
+        background: #fafafa;
+        transition: 0.3s;
+    }
+    .chef-stat-card:hover { border-color: #2e7d32; background: white; }
+    .recipe-card {
+        transition: 0.4s;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    .recipe-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+    .premium-lock {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 2;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <!-- Header du Profil -->
+    <div class="profile-header mb-5">
+        <div class="header-cover">
+            <div class="avatar-wrapper text-center">
+                {% if user_profile.avatar %}
+                    <img src="{{ user_profile.avatar.url }}" class="rounded-circle public-avatar">
+                {% else %}
+                    <div class="rounded-circle public-avatar bg-success text-white d-flex align-items-center justify-content-center mx-auto" style="font-size: 3rem;">
+                        {{ user_profile.username|first|upper }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="text-center pt-5 mt-4 pb-5 px-4">
+            <h1 class="fw-bold mb-1">{{ user_profile.username }}</h1>
+            <p class="text-success fw-bold mb-3">
+                <i class="fas fa-certificate me-1"></i> {{ user_profile.titre_professionnel|default:"Membre Passionné" }}
+            </p>
+            
+            <div class="mx-auto" style="max-width: 700px;">
+                <p class="text-muted lead small">
+                    {{ user_profile.bio|default:"Pas encore de biographie. Ce membre partage son amour pour la cuisine saine avec nous." }}
+                </p>
+            </div>
+
+            <!-- Badges de Spécialité -->
+            <div class="d-flex justify-content-center gap-2 mt-3 mb-4">
+                {% for regime in user_profile.regimes.all %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                        <i class="fas fa-check-circle me-1"></i> Expert {{ regime.nom }}
+                    </span>
+                {% endfor %}
+            </div>
+
+            <div class="row justify-content-center g-3 mt-2">
+                <div class="col-md-3">
+                    <div class="chef-stat-card">
+                        <h4 class="fw-bold mb-0" id="followers-count">{{ user_profile.followers.count }}</h4>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Abonnés</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="chef-stat-card">
+                        <h4 class="fw-bold mb-0">{{ user_profile.following.count }}</h4>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Abonnements</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="chef-stat-card">
+                        <h4 class="fw-bold mb-0">{{ recettes.count }}</h4>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Recettes</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Suivre / Messagerie -->
+            <div class="mt-5 d-flex justify-content-center gap-3">
+                {% if user.is_authenticated and user != user_profile %}
+                    <button class="btn {% if user in user_profile.followers.all %}btn-light{% else %}btn-success{% endif %} btn-lg rounded-pill px-5 fw-bold shadow-sm" onclick="toggleFollow(this, {{ user_profile.id }})">
+                        {% if user in user_profile.followers.all %}Suivi(e){% else %}S'abonner{% endif %}
+                    </button>
+                    
+                    <button class="btn btn-outline-dark btn-lg rounded-pill px-5 fw-bold shadow-sm" onclick="location.href='{% url 'accounts:messages' %}?with={{ user_profile.username }}'">
+                        <i class="fas fa-comment-dots me-2"></i> Message
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Recettes -->
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Carnet Culinaire</h3>
+                <p class="text-muted small mb-0">Découvrez les créations de {{ user_profile.username }}</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for recette in recettes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 recipe-card border-0 position-relative">
+                    <!-- Badge Premium sur la carte -->
+                    {% if recette.est_exclusive_premium %}
+                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 z-3 shadow-sm">
+                            <i class="fas fa-crown me-1"></i> EXCLUSIF
+                        </span>
+                    {% endif %}
+
+                    <div class="position-relative">
+                        {% if recette.image %}
+                            <img src="{{ recette.image.url }}" class="card-img-top" style="height: 240px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 240px;">
+                                <i class="fas fa-utensils fa-3x text-muted opacity-25"></i>
+                            </div>
+                        {% endif %}
+
+                        <!-- Verrouillage si Premium et user non Premium -->
+                        {% if recette.est_exclusive_premium and not user.is_premium %}
+                        <div class="premium-lock">
+                            <i class="fas fa-lock fa-3x mb-3 text-warning"></i>
+                            <h6 class="fw-bold mb-1">Contenu Premium</h6>
+                            <p class="small text-white-50 px-4 text-center">Abonnez-vous pour accéder aux secrets de ce chef.</p>
+                        </div>
+                        {% endif %}
+
+                        {% if recette.video_url %}
+                        <div class="position-absolute bottom-0 start-0 m-3 z-3">
+                            <span class="badge bg-danger rounded-pill px-3">
+                                <i class="fas fa-play-circle me-1"></i> Vidéo
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-2">{{ recette.titre }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small"><i class="far fa-clock me-1"></i> {{ recette.temps_total }} min</span>
+                            {% if not recette.est_exclusive_premium or user.is_premium %}
+                                <a href="{% url 'recipes:detail' recette.pk %}" class="btn btn-success btn-sm rounded-pill px-4">Cuisiner</a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm rounded-pill px-4" disabled>Verrouillé</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm">
+                    <p class="text-muted mb-0">Aucune recette publiée pour le moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Message -->
+<div class="modal fade" id="messageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Envoyer un message à {{ user_profile.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'accounts:send_message' user_profile.pk %}" method="post">
+                {% csrf_token %}
+                <div class="modal-body pt-3">
+                    <p class="text-muted small mb-4">Expliquez vos besoins (régime, cours de cuisine, etc.) pour organiser votre séance privée.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Sujet</label>
+                        <input type="text" name="sujet" class="form-control rounded-pill px-3" value="Demande de séance privée" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Votre message</label>
+                        <textarea name="contenu" class="form-control rounded-4" rows="5" placeholder="Bonjour Chef, je souhaiterais..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-toggle="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold">Envoyer <i class="fas fa-paper-plane ms-2"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleFollow(btn, userId) {
+    fetch(`/compte/toggle-follow/${userId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.is_following) {
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-light');
+            btn.innerText = 'Suivi(e)';
+        } else {
+            btn.classList.remove('btn-light');
+            btn.classList.add('btn-success');
+            btn.innerText = 'S\'abonner';
+        }
+        document.getElementById('followers-count').innerText = data.followers_count;
+    })
+    .catch(error => console.error('Erreur:', error));
+}
+</script>
+{% endblock %}

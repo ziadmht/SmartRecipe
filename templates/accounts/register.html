@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Inscription - SmartRice{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-page {
+        min-height: calc(100vh - 100px);
+        display: flex; align-items: center; justify-content: center;
+        background: #f8fafc; padding: 40px 0;
+    }
+    .auth-container {
+        display: flex; width: 1100px; max-width: 95%; background: white;
+        border-radius: 30px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
+    }
+    .auth-side-image {
+        flex: 0.8; background: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=1000') center/cover;
+        display: none; position: relative;
+    }
+    @media (min-width: 992px) { .auth-side-image { display: block; } }
+    .auth-form-side { flex: 1.2; padding: 40px 60px; max-height: 85vh; overflow-y: auto; }
+    .btn-register { background: var(--primary); color: white; border-radius: 12px; padding: 12px; font-weight: 700; width: 100%; transition: 0.3s; border: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container animate-fade-in">
+        <div class="auth-side-image">
+            <div class="position-absolute bottom-0 p-5 text-white z-index-1">
+                <h2 class="fw-bold">Commencez l'aventure</h2>
+                <p class="opacity-75">Rejoignez une communauté de passionnés et de chefs experts.</p>
+            </div>
+        </div>
+        <div class="auth-form-side">
+            <div class="mb-4">
+                <h2 class="fw-bold text-dark">Créer un compte</h2>
+                <p class="text-muted small">Personnalisez votre expérience culinaire</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn-register mt-4">S'inscrire gratuitement</button>
+            </form>
+            <div class="mt-4 text-center small">
+                <span class="text-muted">Déjà inscrit ?</span>
+                <a href="{% url 'accounts:login' %}" class="text-primary fw-bold text-decoration-none">Se connecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

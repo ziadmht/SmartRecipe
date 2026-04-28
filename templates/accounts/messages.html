@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Messages - SmartConnect Social{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --chat-bg: #f0f2f5;
+        --chat-sidebar: #ffffff;
+        --chat-accent: #2e7d32;
+        --chat-bubble-sent: #dcf8c6;
+        --chat-bubble-received: #ffffff;
+        --chat-blue: #34b7f1;
+        --chat-gray: #65676b;
+    }
+
+    body { background-color: var(--chat-bg); }
+    .chat-container { height: 85vh; margin-top: -1rem; display: flex; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.12); background: white; }
+    
+    /* Sidebar */
+    .chat-sidebar { width: 380px; display: flex; flex-direction: column; background: var(--chat-sidebar); border-right: 1px solid rgba(0,0,0,0.08); }
+    .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .search-bar { background: #f0f2f5; border-radius: 50px; padding: 10px 20px; display: flex; align-items: center; margin-top: 15px; }
+    .search-bar input { border: none; background: transparent; flex: 1; outline: none; font-size: 0.9rem; }
+    
+    .user-list { flex: 1; overflow-y: auto; }
+    .user-item { 
+        padding: 16px 20px; cursor: pointer; transition: 0.2s; 
+        display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(0,0,0,0.02);
+        position: relative;
+    }
+    .user-item:hover { background: #f5f6f7; }
+    .user-item.active { background: #e7f3ff; }
+    
+    .unread-badge-chat {
+        background: #25d366; color: white; min-width: 20px; height: 20px;
+        border-radius: 10px; display: flex; align-items: center; justify-content: center;
+        font-size: 0.7rem; font-weight: 800; padding: 0 6px;
+    }
+
+    .archive-header-link {
+        padding: 10px 20px; background: #f8f9fa; border-bottom: 1px solid #eee;
+        text-align: center; font-size: 0.8rem; font-weight: 700; color: #65676b;
+    }
+
+    /* Main Chat Area */
+    .chat-main { flex: 1; display: flex; flex-direction: column; background: #e5ddd5 url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-blend-mode: overlay; }
+    .chat-header { padding: 15px 25px; background: #f0f2f5; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    
+    .chat-messages { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    
+    .message-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+    .message { 
+        max-width: 65%; padding: 8px 12px; border-radius: 8px; font-size: 0.95rem; 
+        position: relative; box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+    }
+    .message.sent { align-self: flex-end; background: #dcf8c6; border-top-right-radius: 0; }
+    .message.received { align-self: flex-start; background: #ffffff; border-top-left-radius: 0; }
+    
+    .message-info { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+    .message-time { font-size: 0.65rem; color: #8c8c8c; }
+    .tick-icon { font-size: 0.75rem; color: #8c8c8c; }
+    .tick-icon.read { color: var(--chat-blue); }
+
+    .chat-input-area { padding: 15px 25px; background: #f0f2f5; }
+    .input-wrapper { background: white; border-radius: 50px; padding: 5px 15px; display: flex; align-items: center; gap: 10px; }
+    .input-wrapper input { border: none; flex: 1; padding: 10px; outline: none; }
+    .btn-send { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--chat-accent); color: white !important; border: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-sidebar">
+        <div class="sidebar-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0">{% if show_archived %}Archives{% else %}Discussions{% endif %}</h4>
+                <div class="dropdown">
+                    <i class="fas fa-ellipsis-v text-muted" style="cursor:pointer;" data-bs-toggle="dropdown"></i>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="?show_archived={% if show_archived %}0{% else %}1{% endif %}">
+                            {% if show_archived %}<i class="fas fa-comment-alt me-2"></i>Voir Discussions Actives{% else %}<i class="fas fa-archive me-2"></i>Voir Archives ({{ archived_count }}){% endif %}
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-search text-muted me-2"></i>
+                <input type="text" id="contactSearch" placeholder="Rechercher...">
+            </div>
+        </div>
+
+        {% if not show_archived and archived_count > 0 %}
+        <a href="?show_archived=1" class="text-decoration-none">
+            <div class="archive-header-link">
+                <i class="fas fa-archive me-2"></i> Conversations Archivées ({{ archived_count }})
+            </div>
+        </a>
+        {% endif %}
+
+        <div class="user-list" id="userList">
+            {% for u in contacts %}
+            <a href="?with={{ u.username }}{% if show_archived %}&show_archived=1{% endif %}" class="text-decoration-none contact-link" data-username="{{ u.username|lower }}">
+                <div class="user-item {% if active_contact and active_contact.username == u.username %}active{% endif %}">
+                    <div class="position-relative">
+                        {% if u.avatar %}
+                            <img src="{{ u.avatar.url }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px;">{{ u.username|first|upper }}</div>
+                        {% endif %}
+                        {% if u.is_chef %}<i class="fas fa-check-circle text-primary position-absolute bottom-0 end-0 bg-white rounded-circle" style="font-size: 0.7rem;"></i>{% endif %}
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">{{ u.username }}</span>
+                            <span class="text-muted" style="font-size: 0.6rem;">{{ u.last_activity|date:"H:i" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small text-truncate pe-2">{{ u.last_text|truncatechars:30 }}</div>
+                            {% if u.unread_count > 0 %}
+                                <div class="unread-badge-chat">+{{ u.unread_count }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="text-center py-5 text-muted small">Aucune discussion {% if show_archived %}archivée{% endif %}.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="chat-main">
+        {% if active_contact %}
+        <div class="chat-header">
+            <div class="d-flex align-items-center gap-3">
+                {% if active_contact.avatar %}
+                    <img src="{{ active_contact.avatar.url }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">{{ active_contact.username|first|upper }}</div>
+                {% endif %}
+                <div>
+                    <div class="fw-bold text-dark">{{ active_contact.username }}</div>
+                    <div class="text-success small" style="font-size: 0.7rem;"><i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> En ligne</div>
+                </div>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="{% url 'accounts:toggle_archive_chat' active_contact.id %}" class="text-muted" title="{% if show_archived %}Désarchiver{% else %}Archiver{% endif %}">
+                    <i class="fas {% if show_archived %}fa-box-open{% else %}fa-archive{% endif %}"></i>
+                </a>
+                <a href="{% url 'accounts:public_profile' active_contact.username %}" class="text-muted"><i class="fas fa-user-circle"></i></a>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            {% for m in conversation %}
+            <div class="message-group {% if m.expediteur == user %}align-items-end{% endif %}">
+                <div class="message {% if m.expediteur == user %}sent{% else %}received{% endif %}">
+                    {% if m.recette_partagee %}
+                        <a href="{% url 'recipes:detail' m.recette_partagee.id %}" class="text-decoration-none">
+                            <div class="bg-white rounded-3 p-2 mb-2 border">
+                                {% if m.recette_partagee.image %}<img src="{{ m.recette_partagee.image.url }}" class="w-100 rounded-2 mb-1" style="height: 100px; object-fit: cover;">{% endif %}
+                                <div class="fw-bold small text-dark">{{ m.recette_partagee.titre }}</div>
+                            </div>
+                        </a>
+                    {% endif %}
+                    {% if m.image %}<img src="{{ m.image.url }}" class="w-100 rounded-2 mb-2" style="max-height: 300px; object-fit: cover;">{% endif %}
+                    {% if m.texte %}<div>{{ m.texte }}</div>{% endif %}
+                    {% if m.emoji %}<div style="font-size: 1.5rem;">{{ m.emoji }}</div>{% endif %}
+                    <div class="message-info">
+                        <span class="message-time">{{ m.date_envoi|date:"H:i" }}</span>
+                        {% if m.expediteur == user %}
+                            <span class="tick-icon {% if m.lu or m.vu %}read{% endif %}"><i class="fas fa-check-double"></i></span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-area">
+            <form action="{% url 'accounts:send_direct_message' active_contact.id %}" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="input-wrapper">
+                    <input type="text" name="texte" placeholder="Message..." autocomplete="off" autofocus>
+                    <button type="submit" class="btn-send"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <div class="chat-main align-items-center justify-content-center text-center p-5">
+            <i class="fab fa-whatsapp fa-5x text-muted opacity-25 mb-4"></i>
+            <h3 class="fw-bold">SmartConnect</h3>
+            <p class="text-muted">Sélectionnez une discussion pour commencer.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const msgContainer = document.getElementById('chatMessages');
+    if(msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+
+    document.getElementById('contactSearch').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('.contact-link').forEach(c => {
+            c.style.display = c.dataset.username.includes(term) ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

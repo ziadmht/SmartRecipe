@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Partager un moment - FoodGram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-camera-retro fa-3x text-success mb-3"></i>
+                <h2 class="fw-bold">Partager un moment</h2>
+                <p class="text-muted">Racontez vos ateliers, vos réussites ou vos coulisses en cuisine.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form|crispy }}
+                
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold shadow">
+                        Publier sur FoodGram
+                    </button>
+                    <a href="{% url 'community:feed' %}" class="btn btn-light w-100 rounded-pill py-2 mt-2">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

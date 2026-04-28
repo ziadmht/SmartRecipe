@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}À propos - SmartRecipe{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="display-4 mb-4 animate__animated animate__fadeIn">🍳 À propos de SmartRecipe</h1>
+            
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h4 text-success fw-bold">Notre Mission</h2>
+                    <p class="lead">
+                        SmartRecipe est né d'une idée simple : centraliser, organiser et partager 
+                        vos recettes préférées tout en prenant soin de votre santé.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row mb-4 g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <h3 class="h5 fw-bold text-success"><i class="fas fa-bullseye me-2"></i>Objectifs</h3>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Centraliser vos recettes</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Recherche intelligente</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Communauté active</li>
+                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Régimes adaptés</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <h3 class="h5 fw-bold text-warning"><i class="fas fa-crown me-2"></i>Premium</h3>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-star text-warning me-2"></i>Régimes spécifiques</li>
+                                <li class="mb-2"><i class="fas fa-star text-warning me-2"></i>Recommandations IA</li>
+                                <li class="mb-2"><i class="fas fa-star text-warning me-2"></i>Ingrédients exclus</li>
+                                <li class="mb-2"><i class="fas fa-star text-warning me-2"></i>Support VIP</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="h4 text-success fw-bold">👥 L'Équipe</h2>
+                    <p>Projet académique réalisé avec passion pour promouvoir une alimentation saine.</p>
+                    <p class="mb-0"><strong>EMSI</strong> - Année Universitaire 2025/2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
